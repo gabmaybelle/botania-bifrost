@@ -123,7 +123,9 @@ public class RunicAltarRecipe implements vazkii.botania.api.recipe.RunicAltarRec
 		if (input.size() != ingredients.size() + catalysts.size()) {
 			return false;
 		}
-		return input.getStackedContents().canCraft(RecipeUtils.wrapAllIngredients(this), null);
+		// PORT-26.3: by ingredient list, not by recipe: the recipe overload reads placementInfo(), which Botania's
+		// recipes don't have, so it never matched and no rune could be made
+		return input.getStackedContents().canCraft(RecipeUtils.allIngredients(this), null);
 	}
 
 	@Override

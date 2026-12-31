@@ -66,6 +66,7 @@ public final class BotaniaGameTests {
 			MultiblockTest.class,
 			OpenCrateTest.class,
 			RannuncarpusTest.class,
+			RunicAltarRecipeTest.class,
 			SaveReloadTest.class,
 			LegacyDataTest.class,
 			PylonEnchantingTest.class,

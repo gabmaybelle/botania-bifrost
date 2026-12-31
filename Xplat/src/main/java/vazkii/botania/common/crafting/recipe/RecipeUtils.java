@@ -10,8 +10,6 @@ package vazkii.botania.common.crafting.recipe;
 
 import com.google.common.base.Suppliers;
 
-import it.unimi.dsi.fastutil.ints.IntList;
-
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.Container;
@@ -20,16 +18,11 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.item.crafting.Recipe;
 import net.minecraft.world.item.crafting.RecipeInput;
-import net.minecraft.world.item.crafting.RecipeSerializer;
-import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.level.Level;
 
 import org.jetbrains.annotations.Nullable;
 
 import vazkii.botania.api.brew.BrewContainer;
-import vazkii.botania.api.recipe.BotaniaRecipe;
 import vazkii.botania.api.recipe.ProcessingRecipeInput;
 import vazkii.botania.api.recipe.RecipeWithCatalysts;
 import vazkii.botania.xplat.XplatAbstractions;
@@ -139,31 +132,26 @@ public final class RecipeUtils {
 	}
 
 	/**
-	 * Wrap the catalysts as the ingredients of a dummy recipe, so they can be fed into a
-	 * {@link net.minecraft.world.entity.player.StackedContents#canCraft(Recipe, IntList)} call.
-	 * The dummy recipe cannot be used for anything else and will throw an exception when trying to do so anyway.
+	 * The ingredients and catalysts as one list, to feed into a
+	 * {@link net.minecraft.world.entity.player.StackedItemContents#canCraft(List, net.minecraft.world.entity.player.StackedContents.Output)}
+	 * call.
+	 * <p>
+	 * PORT-26.3: this used to wrap them as a dummy recipe for the recipe overload of {@code canCraft}. That overload
+	 * now matches the recipe's {@code placementInfo()}, and Botania's recipes aren't placeable, so it never matched
+	 * anything: the runic altar found no recipe at all. Matching the ingredient list directly works.
 	 */
-	public static <T extends RecipeInput> Recipe<T> wrapCatalysts(RecipeWithCatalysts<T> recipeWithCatalysts) {
-		return new DummyRecipe<>(recipeWithCatalysts.getCatalysts());
-	}
-
-	/**
-	 * Wrap the ingredients and catalysts as a dummy recipe with a combined ingredients list, so they can be fed into a
-	 * {@link net.minecraft.world.entity.player.StackedContents#canCraft(Recipe, IntList)} call.
-	 * The dummy recipe cannot be used for anything else and will throw an exception when trying to do so anyway.
-	 */
-	public static <T extends RecipeInput> Recipe<T> wrapAllIngredients(RecipeWithCatalysts<T> recipeWithCatalysts) {
+	public static NonNullList<Ingredient> allIngredients(RecipeWithCatalysts<?> recipeWithCatalysts) {
 		if (recipeWithCatalysts.getCatalysts().isEmpty()) {
-			return recipeWithCatalysts;
+			return recipeWithCatalysts.getIngredients();
 		}
 		if (recipeWithCatalysts.getIngredients().isEmpty()) {
-			return wrapCatalysts(recipeWithCatalysts);
+			return recipeWithCatalysts.getCatalysts();
 		}
 		NonNullList<Ingredient> allIngredients = NonNullList.createWithCapacity(
 				recipeWithCatalysts.getIngredients().size() + recipeWithCatalysts.getCatalysts().size());
 		allIngredients.addAll(recipeWithCatalysts.getIngredients());
 		allIngredients.addAll(recipeWithCatalysts.getCatalysts());
-		return new DummyRecipe<>(allIngredients);
+		return allIngredients;
 	}
 
 	@SuppressWarnings("SuspiciousToArrayCall")
@@ -206,33 +194,6 @@ public final class RecipeUtils {
 		} catch (UnsupportedOperationException | IllegalStateException e) {
 			// the datagen registries throw the first, a real registry with unbound tags the second
 			return false;
-		}
-	}
-
-	private record DummyRecipe<T extends RecipeInput>(NonNullList<Ingredient> ingredients) implements BotaniaRecipe<T> {
-
-		public NonNullList<Ingredient> getIngredients() {
-			return ingredients;
-		}
-
-		@Override
-		public boolean matches(T input, Level level) {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public ItemStack assemble(T input) {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public RecipeSerializer<? extends Recipe<T>> getSerializer() {
-			throw new UnsupportedOperationException();
-		}
-
-		@Override
-		public RecipeType<? extends Recipe<T>> getType() {
-			throw new UnsupportedOperationException();
 		}
 	}
 }

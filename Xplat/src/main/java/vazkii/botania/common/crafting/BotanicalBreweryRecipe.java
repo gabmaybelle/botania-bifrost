@@ -53,7 +53,9 @@ public class BotanicalBreweryRecipe implements vazkii.botania.api.recipe.Botanic
 				|| !RecipeUtils.getBrewContainerIngredient().test(input.getItem(0))) {
 			return false;
 		}
-		return input.getSubset(1, input.size()).getStackedContents().canCraft(this, null);
+		// PORT-26.3: by ingredient list, not by recipe: the recipe overload reads placementInfo(), which Botania's
+		// recipes don't have, so it never matched and no brew could be made
+		return input.getSubset(1, input.size()).getStackedContents().canCraft(inputs, null);
 	}
 
 	@Override
