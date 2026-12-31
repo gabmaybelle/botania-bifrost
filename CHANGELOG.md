@@ -2,7 +2,7 @@
 
 Botania Bifrost is an unofficial port of Botania by Vazkii and the Botania contributors to Minecraft 26.3.
 
-## Unreleased
+## 1.0.0-beta.5
 
 - Fixed: the Runic Altar never recognized a recipe, so no rune could be made (reported in issue #2). Since the
   26.3 recipe changes it asked vanilla to match the whole recipe, and vanilla answers "no" for any recipe that
